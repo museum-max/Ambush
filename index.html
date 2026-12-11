@@ -1,144 +1,109 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <title>WORLDCORE AMBUSH — AI Command</title>
-  <style>
-    :root{color-scheme:dark;--bg:#080808;--panel:#111;--line:#302511;--gold:#d6ad55;--muted:#a69b83;--text:#f5f0e5}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#211909 0,#080808 48%);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif;min-height:100vh}
-    header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,5vw,64px);border-bottom:1px solid var(--line);gap:16px}
-    .brand{font-weight:900;letter-spacing:.16em;color:var(--gold)}.tag{font-size:12px;color:var(--muted);letter-spacing:.12em}
-    main{max-width:1000px;margin:42px auto;padding:0 18px}.hero{text-align:center;margin-bottom:28px}.hero h1{font-size:clamp(28px,5vw,48px);line-height:1.08;margin:0 0 10px;letter-spacing:.04em}.hero h1 span{color:var(--gold)}.hero p{color:var(--muted);margin:0}
-    .layout{display:grid;grid-template-columns:260px 1fr;gap:18px}.panel{background:linear-gradient(160deg,#151515,#0d0d0d);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 60px #0008}
-    .panel h2{font-size:13px;letter-spacing:.14em;color:var(--gold);margin:0 0 16px}.wallet{width:100%;border:1px solid var(--gold);background:#241b0b;color:var(--gold);padding:12px;border-radius:10px;font-weight:700;cursor:pointer}.wallet:hover,.send:hover{filter:brightness(1.12)}
-    .address{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:12px;min-height:36px}.note{font-size:12px;color:var(--muted);margin-top:18px}
-    .chat{min-height:520px;display:flex;flex-direction:column}.messages{flex:1;min-height:360px;max-height:55vh;overflow:auto;padding:4px 2px 18px}.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 15px;border-radius:12px;margin:0 0 12px;max-width:92%}.assistant{background:#1b1811;border:1px solid #49391b}.user{background:#29200f;border:1px solid #725624;margin-left:auto}.label{display:block;color:var(--gold);font-size:10px;letter-spacing:.13em;margin-bottom:5px}
-    form{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:16px}textarea{resize:vertical;min-height:52px;max-height:150px;flex:1;background:#080808;border:1px solid #46381f;border-radius:10px;color:var(--text);padding:13px;font:inherit}textarea:focus{outline:1px solid var(--gold)}.send{background:var(--gold);color:#120d04;border:0;border-radius:10px;padding:0 20px;font-weight:900;cursor:pointer}.send:disabled{opacity:.5;cursor:not-allowed}
-    footer{text-align:center;color:#766c58;font-size:11px;padding:26px 12px}
-    @media(max-width:720px){header{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}.chat{min-height:480px}.messages{max-height:48vh}main{margin:28px auto}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>WORLDCORE AMBUSH</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#121212;--gold:#d7ad45;--light:#f0d27b;--muted:#aaa18f;--line:#59451c;--green:#5bd39a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#30230b 0,transparent 34%),var(--bg);color:#f5f1e7;font:15px system-ui,sans-serif}
+.shell{width:min(1100px,calc(100% - 32px));margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:900;letter-spacing:.14em}.gold{color:var(--light)}.eyebrow{font-size:11px;color:var(--gold);letter-spacing:.16em;text-transform:uppercase}
+button{cursor:pointer;border:1px solid var(--gold);border-radius:10px;padding:11px 16px;background:var(--gold);color:#17120a;font-weight:800}button.alt{background:transparent;color:var(--light)}
+main{padding:38px 0 52px}.hero{margin-bottom:26px}h1{font-size:clamp(34px,6vw,54px);line-height:1.04;margin:9px 0}p{color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:22px}.card h2{font-size:18px;margin:0 0 16px}
+.status{color:var(--muted);font-size:13px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:7px}.dot.on{background:var(--green)}
+.address{overflow-wrap:anywhere;background:#1a1a1a;border-radius:10px;padding:14px;color:var(--light);font:13px monospace;margin:16px 0}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:20px;flex-wrap:wrap}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.message{color:#f17b7b;min-height:22px;font-size:13px;margin-top:12px}
+.notice{border-left:3px solid var(--gold);background:#211b0e;padding:12px;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#1a1a1a;padding:14px;border-radius:10px}.stat strong{display:block;color:var(--light)}.stat small{color:var(--muted)}
+.section{margin:28px 0 12px}.tag{border:1px solid var(--line);border-radius:20px;padding:5px 9px;color:var(--light);font-size:11px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:500px;background:var(--panel)}td,th{text-align:left;padding:14px;border-bottom:1px solid #292929;font-size:13px}th{color:var(--muted);font-size:10px;letter-spacing:.1em}tr:last-child td{border:0}.ok{color:var(--green)}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:12px}
+@media(max-width:700px){header,.hero{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <header><div class="brand">WORLCORE</div><div class="tag">AMBUSH · AI COMMAND INTERFACE</div></header>
-  <main>
-    <section class="hero"><h1>WORLCORE <span>AMBUSH</span></h1><p>Secure AI assistant · Streaming responses · Wallet connection demo</p></section>
-    <div class="layout">
-      <aside class="panel">
-        <h2>WALLET STATUS</h2>
-        <button class="wallet" id="connectWallet" type="button">Connect MetaMask</button>
-        <div class="address" id="walletAddress">Wallet not connected</div>
-        <p class="note">This demo only requests your public wallet address. It does not request signatures, approvals, transfers, or transactions.</p>
-        <p class="note">AI requests are sent to your server endpoint. Your AI Gateway key is never placed in this page.</p>
-      </aside>
-      <section class="panel chat">
-        <h2>AI GATEWAY · LIVE STREAM</h2>
-        <div class="messages" id="messages" aria-live="polite">
-          <div class="msg assistant"><span class="label">WORLCORE AI</span>System ready. Ask a question to begin.</div>
-        </div>
-        <form id="chatForm">
-          <textarea id="prompt" maxlength="4000" placeholder="Write your message..." required></textarea>
-          <button class="send" id="sendButton" type="submit">SEND</button>
-        </form>
-      </section>
-    </div>
-  </main>
-  <footer>WORLCORE AMBUSH · Prototype interface · Never share recovery phrases or private keys.</footer>
+<div class="shell">
+<header>
+  <div><div class="brand">WORLCORE <span class="gold">AMBUSH</span></div><div class="eyebrow">Trading intelligence dashboard</div></div>
+  <button id="topConnect">Connect MetaMask</button>
+</header>
+<main>
+  <section class="hero"><div class="eyebrow">Market monitoring · Alert-only mode</div><h1>Stay informed.<br><span class="gold">Stay in control.</span></h1><p>A black-and-gold dashboard for sample market alerts and viewing your connected wallet. This prototype does not place trades or move funds.</p></section>
+  <section class="grid">
+    <article class="card">
+      <h2>MetaMask wallet</h2>
+      <div class="status"><span class="dot" id="dot"></span><span id="status">Wallet not connected</span></div>
+      <div class="address" id="address">Connect MetaMask to view your public address.</div>
+      <div class="meta"><span>Network: <b id="network">—</b></span><span>Chain ID: <b id="chain">—</b></span></div>
+      <div class="actions"><button id="connect">Connect wallet</button><button class="alt" id="clear">Clear display</button></div>
+      <div class="message" id="message" role="status" aria-live="polite"></div>
+      <div class="notice">MetaMask will display its own permission prompt. Never enter or share your recovery phrase or private key here. Clear display only clears this page; it does not revoke site permission in MetaMask.</div>
+    </article>
+    <article class="card">
+      <h2>Market watchlist</h2><div class="eyebrow">Illustrative demo data · Not live prices</div>
+      <div class="stats" style="margin-top:18px">
+        <div class="stat"><strong>BTCUSDT</strong><small>Watchlist</small></div>
+        <div class="stat"><strong>ETHUSDT</strong><small>Watchlist</small></div>
+        <div class="stat"><strong>BNBUSDT</strong><small>Watchlist</small></div>
+      </div>
+      <p>Wallet connection is separate from market alerts. This page only reads the public account address and selected network.</p>
+    </article>
+  </section>
+  <div class="section"><b>Sample alert feed</b> <span class="tag">SIMULATED</span></div>
+  <div class="tablewrap"><table><thead><tr><th>MARKET</th><th>ALERT</th><th>SOURCE</th><th>STATUS</th></tr></thead><tbody>
+    <tr><td>BTCUSDT</td><td>Price crossed demo watch level</td><td>Sample</td><td class="ok">Displayed</td></tr>
+    <tr><td>ETHUSDT</td><td>Volume watch notification</td><td>Sample</td><td class="ok">Displayed</td></tr>
+    <tr><td>BNBUSDT</td><td>Trend watch notification</td><td>Sample</td><td class="ok">Displayed</td></tr>
+  </tbody></table></div>
+</main>
+<footer>© <span id="year"></span> WORLCORE AMBUSH · Educational prototype · No trade execution or custody of funds.</footer>
+</div>
 <script>
-  const messagesEl = document.getElementById('messages');
-  const form = document.getElementById('chatForm');
-  const promptEl = document.getElementById('prompt');
-  const sendButton = document.getElementById('sendButton');
-  const history = [{ role: 'assistant', content: 'System ready.' }];
-
-  function addMessage(role, content) {
-    const node = document.createElement('div');
-    node.className = 'msg ' + role;
-    const label = document.createElement('span');
-    label.className = 'label';
-    label.textContent = role === 'user' ? 'YOU' : 'WORLCORE AI';
-    const body = document.createElement('span');
-    body.textContent = content;
-    node.append(label, body);
-    messagesEl.appendChild(node);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-    return body;
+const $=id=>document.getElementById(id);
+let currentAddress="";
+function networkName(id){
+  return ({"0x38":"BNB Smart Chain Mainnet","0x61":"BNB Smart Chain Testnet","0x1":"Ethereum Mainnet","0xaa36a7":"Ethereum Sepolia"})[id] || (id?"Unrecognized network":"—");
+}
+function render(address,chainId){
+  currentAddress=address||"";
+  $("status").textContent=currentAddress?"Wallet connected to this page":"Wallet not connected";
+  $("address").textContent=currentAddress||"Connect MetaMask to view your public address.";
+  $("dot").classList.toggle("on",!!currentAddress);
+  $("network").textContent=networkName(chainId);
+  $("chain").textContent=chainId||"—";
+  $("topConnect").textContent=currentAddress?"Wallet connected":"Connect MetaMask";
+  $("connect").textContent=currentAddress?"Refresh wallet":"Connect wallet";
+}
+async function connectWallet(){
+  $("message").textContent="";
+  if(!window.ethereum||typeof window.ethereum.request!=="function"){
+    $("message").textContent="MetaMask not detected. Open this page in a browser with MetaMask or its in-app browser.";return;
   }
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const prompt = promptEl.value.trim();
-    if (!prompt || sendButton.disabled) return;
-    addMessage('user', prompt);
-    history.push({ role: 'user', content: prompt });
-    promptEl.value = '';
-    sendButton.disabled = true;
-    const output = addMessage('assistant', '');
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.filter(m => m.role !== 'assistant' || m.content !== 'System ready.').slice(-12) })
-      });
-      if (!response.ok || !response.body) {
-        const detail = await response.text();
-        throw new Error(detail || `Request failed (${response.status})`);
-      }
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let answer = '';
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const events = buffer.split('\n\n');
-        buffer = events.pop() || '';
-        for (const eventText of events) {
-          for (const line of eventText.split('\n')) {
-            if (!line.startsWith('data:')) continue;
-            const data = line.slice(5).trim();
-            if (data === '[DONE]') continue;
-            try {
-              const json = JSON.parse(data);
-              const piece = json.choices?.[0]?.delta?.content;
-              if (piece) {
-                answer += piece;
-                output.textContent = answer;
-                messagesEl.scrollTop = messagesEl.scrollHeight;
-              }
-              if (json.error?.message) throw new Error(json.error.message);
-            } catch (err) {
-              if (err instanceof SyntaxError) continue;
-              throw err;
-            }
-          }
-        }
-      }
-      if (!answer) output.textContent = 'The model returned no text.';
-      history.push({ role: 'assistant', content: answer });
-    } catch (error) {
-      output.textContent = 'Could not complete the request: ' + error.message;
-    } finally {
-      sendButton.disabled = false;
-      promptEl.focus();
-    }
+  try{
+    const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+    const chainId=await window.ethereum.request({method:"eth_chainId"});
+    const address=Array.isArray(accounts)?accounts[0]:"";
+    if(!address){$("message").textContent="No account was shared. Check MetaMask permissions.";render("",chainId);return;}
+    render(address,chainId);
+  }catch(e){
+    $("message").textContent=e&&e.code===4001?"Connection request declined in MetaMask.":"Could not connect. Unlock MetaMask and try again.";
+  }
+}
+$("topConnect").addEventListener("click",connectWallet);
+$("connect").addEventListener("click",connectWallet);
+$("clear").addEventListener("click",()=>{render("","");$("message").textContent="Address cleared from this page. MetaMask permission is unchanged.";});
+if(window.ethereum&&typeof window.ethereum.on==="function"){
+  window.ethereum.on("accountsChanged",accounts=>{
+    const address=Array.isArray(accounts)?accounts[0]:"";
+    if(!address){render("","");return;}
+    window.ethereum.request({method:"eth_chainId"}).then(id=>render(address,id)).catch(()=>render(address,""));
   });
-
-  document.getElementById('connectWallet').addEventListener('click', async () => {
-    const addressEl = document.getElementById('walletAddress');
-    if (!window.ethereum) {
-      addressEl.textContent = 'MetaMask was not detected. Open this page in a browser with MetaMask installed.';
-      return;
-    }
-    try {
-      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      addressEl.textContent = accounts[0] ? `Connected: ${accounts[0]}` : 'No account returned.';
-    } catch (error) {
-      addressEl.textContent = error.code === 4001 ? 'Connection request rejected.' : 'Wallet connection failed.';
-    }
-  });
+  window.ethereum.on("chainChanged",id=>render(currentAddress,id));
+}
+$("year").textContent=new Date().getFullYear();
 </script>
 </body>
 </html>
